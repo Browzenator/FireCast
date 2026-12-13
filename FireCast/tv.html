@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>FireCast · TV</title>
+<style>
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+html,body {width:100%;height:100%;margin:0;overflow:hidden;background:#000}
+body {font:500 2vw/1.3 "Segoe UI",Roboto,sans-serif;color:#f7f7f2;user-select:none}
+button {border:0;font:inherit;cursor:pointer;color:inherit;background:none;display:inline-flex;align-items:center;justify-content:center;padding:0}
+button:focus,button:hover {outline:0;background:#c2f96b;color:#0b0e12}
+svg {width:1em;height:1em;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+video,#lobby,#notice {position:absolute;top:0;left:0;width:100%;height:100%}
+video {object-fit:contain;background:#000}
+#lobby,#notice {display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}
+#lobby {background:radial-gradient(ellipse at 50% 38%,#192021,#0c1014 64%,#090c10)}
+#rings {position:absolute;width:100%;height:100%;stroke:#c2f96b;stroke-width:1.3;opacity:.16}
+header {position:absolute;top:7%;left:5.5%;right:5.5%;display:flex;align-items:center;justify-content:space-between}
+.brand {display:flex;align-items:center;letter-spacing:-.045em;font-weight:700;font-size:2.7vw}
+.brand svg {color:#c2f96b;margin-right:.38em;font-size:1.25em}
+#badge {display:flex;align-items:center;font-size:1.7vw;color:#dadcd8}
+#badge:before {content:"";display:block;height:.59em;width:.59em;border-radius:50%;margin-right:.55em;background:#c2f96b}
+#badge.wait:before {background:#ffe69f}
+#prompt {position:relative;font-size:3.1vw;letter-spacing:-.025em}
+#code {position:relative;font-size:15vw;font-weight:600;line-height:1.12;color:#c2f96b;letter-spacing:.07em;padding-left:.07em;font-variant-numeric:tabular-nums}
+#tip,#detail {color:#c3c9c6;max-width:76%;margin-top:.6em}
+#expand,#confirm {font-size:1.88vw;font-weight:600;padding:.72em 1.3em;border-radius:3em}
+#expand {position:absolute;bottom:9%;border:2px solid rgba(255,255,255,.4)}
+#expand svg,#confirm svg {font-size:1.15em;margin-right:.55em}
+#notice {background:rgba(8,10,14,.84)}
+#heading {font-size:3.9vw;font-weight:600;letter-spacing:-.035em}
+#confirm {background:#c2f96b;color:#0b0e12;margin-top:1.5em}
+#confirm:hover,#confirm:focus {background:#edffcd}
+#controls {position:absolute;left:0;right:0;bottom:0;padding:8vw 5.5% 4%;background:linear-gradient(transparent,rgba(0,0,0,.88));opacity:0;pointer-events:none;transition:opacity .18s}
+#controls.active {opacity:1;pointer-events:auto}
+#title {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:2.5vw;font-weight:600;max-width:100%}
+#rail {height:3.5vw;position:relative;display:flex;align-items:center;cursor:pointer}
+#rail:before,#progress {position:absolute;left:0;height:.48vw;border-radius:1vw}
+#rail:before {content:"";right:0;background:rgba(255,255,255,.35)}
+#progress {background:#c2f96b;width:0}
+#row {display:flex;align-items:center}
+#row button {font-size:2.7vw;border-radius:100%;width:4.8vw;height:4.8vw;margin-right:.6vw}
+#row #toggle {color:#101411;background:#c2f96b}
+#row #toggle:hover,#row #toggle:focus {background:#fff}
+#row #full {margin-left:auto;margin-right:0}
+#time {font-variant-numeric:tabular-nums;font-size:1.85vw;margin-left:1vw}
+body.quiet {cursor:none}
+@media (max-aspect-ratio:4/3){body,#badge,#expand,#confirm,#time {font-size:3vw}.brand,#prompt,#heading,#title {font-size:4.1vw}#code {font-size:20vw}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;width:0;height:0">
+  <defs>
+    <symbol id="cast" viewBox="0 0 24 24"><path d="M2 8V5a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-7M2 11a9 9 0 0 1 9 9M2 15a5 5 0 0 1 5 5"/><circle cx="2.5" cy="19.5" r=".8" fill="currentColor"/></symbol>
+    <symbol id="wide" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="small" viewBox="0 0 24 24"><path d="M9 4v5H4m11-5v5h5M4 15h5v5m6 0v-5h5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l13 8-13 8Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="skip" viewBox="0 0 24 24"><path d="M6 5a9 9 0 1 1-2.9 11M1.5 5H6V.5"/><path stroke-width="1.5" d="M7 11l2-1.5v6m4-4a2 2 0 0 1 4 0v2a2 2 0 0 1-4 0Z"/></symbol>
+  </defs>
+</svg>
+<video id="video" playsinline webkit-playsinline preload="auto" aria-label="Video"></video>
+<section id="lobby">
+  <svg id="rings" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><g id="waves"></g></defs>
+    <use xlink:href="#waves" transform="translate(-360 820) rotate(33)"/>
+    <use xlink:href="#waves" transform="translate(1900 55) rotate(33)"/>
+  </svg>
+  <header>
+    <div class="brand"><svg><use xlink:href="#cast"/></svg>FireCast</div>
+    <div id="badge" class="wait">Connecting</div>
+  </header>
+  <div id="prompt">Connecting to your PC…</div>
+  <div id="code" hidden></div>
+  <div id="tip" hidden></div>
+  <button id="expand"><svg><use id="expandIcon" xlink:href="#wide"/></svg><span id="expandText">Press Select for fullscreen</span></button>
+</section>
+<section id="notice" hidden>
+  <div id="heading"></div>
+  <div id="detail"></div>
+  <button id="confirm"><svg><use xlink:href="#play"/></svg><span id="action"></span></button>
+</section>
+<section id="controls" hidden>
+  <div id="title"></div>
+  <div id="rail"><div id="progress"></div></div>
+  <div id="row">
+    <button id="toggle" aria-label="Play or pause"><svg><use id="toggleIcon" xlink:href="#pause"/></svg></button>
+    <button id="back" aria-label="Back 10 seconds"><svg><use xlink:href="#skip"/></svg></button>
+    <button id="forward" aria-label="Forward 10 seconds"><svg viewBox="0 0 24 24"><path d="M18 5a9 9 0 1 0 2.9 11M22.5 5H18V.5"/><path stroke-width="1.5" d="M7 11l2-1.5v6m4-4a2 2 0 0 1 4 0v2a2 2 0 0 1-4 0Z"/></svg></button>
+    <span id="time"></span>
+    <button id="full" aria-label="Fullscreen"><svg><use id="fullIcon" xlink:href="#wide"/></svg></button>
+  </div>
+</section>
+<script>
+(function(){
+  'use strict';
+  function el(id){ return document.getElementById(id); }
+  function icon(id, shape){ el(id).setAttributeNS('http://www.w3.org/1999/xlink','xlink:href','#'+shape); }
+  // Keep the decorative paths static on lower-power Fire TV hardware.
+  for (var i=0;i<25;i++){
+    var arc=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+    arc.setAttribute('rx',260+9*i);
+    arc.setAttribute('ry',360+26*i);
+    arc.setAttribute('transform','rotate('+(-i*.95)+')');
+    el('waves').appendChild(arc);
+  }
+  var v=el('video'), seq=0, media='', state='idle', error='', pendingSeek=null;
+  var paired=false, code='', offline=false, hideTimer, busy=false, soon=false, pollTimer;
+  var recovery='';
+  var doc=document.documentElement;
+  function isFull(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function fullLabel(){
+    var full=isFull();
+    icon('expandIcon',full?'small':'wide');
+    icon('fullIcon',full?'small':'wide');
+    el('expandText').textContent=full?'Exit fullscreen':'Press Select for fullscreen';
+  }
+  function fullscreen(){
+    var target=isFull()?document:doc;
+    var fn=isFull()?(document.exitFullscreen || document.webkitExitFullscreen):(doc.requestFullscreen || doc.webkitRequestFullscreen);
+    if (!fn) return;
+    try {
+      var result=fn.call(target);
+      if (result && result.catch) result.catch(function(){});
+    } catch(e){}
+  }
+  document.addEventListener('fullscreenchange',fullLabel);
+  document.addEventListener('webkitfullscreenchange',fullLabel);
+  if (!(doc.requestFullscreen || doc.webkitRequestFullscreen)) el('expand').hidden=el('full').hidden=true;
+
+  function clock(value){
+    var t=Math.max(0,Math.floor(value||0)), h=Math.floor(t/3600), m=Math.floor(t/60)%60;
+    return (h?h+':'+(m<10?'0':''):'')+m+':'+('0'+t%60).slice(-2);
+  }
+  function duration(){ return isFinite(v.duration)?v.duration:0; }
+  function progress(){
+    var d=duration();
+    el('time').textContent=clock(v.currentTime)+' / '+clock(d);
+    el('progress').style.width=(d?100*v.currentTime/d:0)+'%';
+  }
+  function conceal(){
+    document.body.className='quiet';
+    el('controls').className='';
+  }
+  function reveal(){
+    clearTimeout(hideTimer);
+    document.body.className='';
+    if (el('controls').hidden) return;
+    progress();
+    el('controls').className='active';
+    if (state==='playing') hideTimer=setTimeout(conceal,2400);
+  }
+  function render(){
+    el('lobby').hidden=!!media;
+    el('controls').hidden=state!=='playing' && state!=='paused';
+    el('notice').hidden=!media || !el('controls').hidden;
+    if (media && recovery) {
+      el('controls').hidden=true;
+      el('notice').hidden=false;
+      el('heading').textContent='Switching to 1080p';
+      el('detail').textContent='Preparing video on your PC. '+recovery;
+      el('confirm').hidden=true;
+    } else if (!media){
+      el('badge').textContent=offline?'Reconnecting':paired?'Connected':code?'Ready to pair':'Connecting';
+      el('badge').className=offline||(!paired&&!code)?'wait':'';
+      el('prompt').textContent=offline?'Looking for your PC…':paired?'Ready for video':code?'On your PC, select this code':'Connecting to your PC…';
+      el('code').hidden=offline||paired||!code;
+      el('code').textContent=code;
+      el('tip').hidden=!offline&&!paired;
+      el('tip').textContent=offline?'Keep FireCast open on your PC and stay on the same network.':'Choose a video in FireCast on your PC and start casting.';
+    } else if (!el('notice').hidden){
+      var msg={
+        loading:[offline?'Reconnecting…':'Loading video…','',''],
+        error:['Unable to play this video',error,'Try again'],
+        blocked:['Ready to play','Silk needs a button press to start playback.','Press Select to play'],
+        ended:['Video finished','Choose another video on your PC or watch again.','Replay']
+      }[state];
+      el('heading').textContent=msg[0];
+      el('detail').textContent=msg[1];
+      el('action').textContent=msg[2];
+      el('confirm').hidden=!msg[2];
+    }
+    icon('toggleIcon',state==='playing'?'pause':'play');
+    // Leave even very short clips unobstructed when cast from the PC.
+    if (state==='playing') conceal();
+    else reveal();
+  }
+  function update(status,msg){
+    if (state===status && error===(msg||'')) return;
+    state=status; error=msg||'';
+    render(); requestSoon();
+  }
+  function failed(){
+    if (!media) return;
+    var network=v.error && v.error.code===2;
+    update('error',network?'Check your connection and keep FireCast open on your PC.':'Try 1080p on the PC or choose a different file.');
+  }
+  function play(){
+    if (!media) return;
+    if (state==='error') { update('loading'); v.load(); }
+    if (v.ended) v.currentTime=0;
+    var id=media, p=v.play();
+    if (p && p.catch) p.catch(function(e){
+      if (media!==id || e.name==='AbortError') return;
+      if (e.name==='NotAllowedError') update('blocked','Press Select on your Fire TV remote to play.');
+      else failed();
+    });
+  }
+  function pause(){
+    v.pause();
+    if (media && !v.ended && state!=='error') update('paused');
+  }
+  function toggle(){
+    if (!media) { fullscreen(); return; }
+    if (v.paused || v.ended || state==='error' || state==='blocked') play();
+    else pause();
+  }
+  function seek(pos){
+    if (!media || !isFinite(pos)) return;
+    if (!v.readyState) { pendingSeek=pos; return; }
+    v.currentTime=Math.max(0,Math.min(pos,duration()||pos));
+    if (state==='ended') update('paused');
+    progress(); requestSoon();
+  }
+  function skip(seconds){ seek(v.currentTime+seconds); reveal(); }
+  function load(id,title){
+    v.pause();
+    media=id; pendingSeek=null;
+    v.loop=false; v.volume=1; v.muted=false;
+    el('title').textContent=title||'';
+    if (id){
+      update('loading');
+      v.src='/video/'+encodeURIComponent(id);
+      play();
+    } else {
+      v.removeAttribute('src'); v.load();
+      update('idle');
+    }
+  }
+  v.addEventListener('loadedmetadata',function(){
+    if (pendingSeek!==null){ var dest=pendingSeek; pendingSeek=null; seek(dest); }
+    progress(); requestSoon();
+  });
+  v.addEventListener('timeupdate',function(){ if (el('controls').className) progress(); });
+  v.addEventListener('playing',function(){ if (media && !v.paused) update('playing'); });
+  v.addEventListener('pause',function(){ if (media && v.paused && !v.ended && !v.error && state==='playing') update('paused'); });
+  v.addEventListener('waiting',function(){ if (media && !v.paused && state==='playing') update('loading'); });
+  v.addEventListener('ended',function(){ if (media && v.ended) update('ended'); });
+  v.addEventListener('error',function(){ if (v.error) failed(); });
+  v.addEventListener('seeked',requestSoon);
+  v.addEventListener('volumechange',requestSoon);
+  v.addEventListener('click',toggle);
+  // Silk can translate Select to a pointer click anywhere on the splash.
+  el('notice').onclick=function(){ if (!el('confirm').hidden) play(); };
+  el('lobby').onclick=el('full').onclick=fullscreen;
+  el('toggle').onclick=toggle;
+  el('back').onclick=function(){ skip(-10); };
+  el('forward').onclick=function(){ skip(10); };
+  el('rail').onclick=function(e){
+    var rect=this.getBoundingClientRect();
+    seek(duration()*(e.clientX-rect.left)/rect.width); reveal();
+  };
+  document.addEventListener('mousemove',reveal);
+  document.addEventListener('keydown',function(e){
+    var key=e.key, n=e.keyCode;
+    if (key==='Enter'||key===' '||key==='MediaPlayPause'||n===13||n===23||n===32||n===179||n===85){
+      if (!e.repeat) toggle();
+    } else if (key==='MediaPlay'||n===126) play();
+    else if (key==='MediaPause'||n===127) pause();
+    else if (key==='ArrowRight'||key==='MediaFastForward'||n===39||n===90) skip(10);
+    else if (key==='ArrowLeft'||key==='MediaRewind'||n===37||n===89) skip(-10);
+    else if (key==='ArrowUp'||key==='ArrowDown') reveal();
+    else if (key==='f'||key==='F') fullscreen();
+    else return;
+    e.preventDefault();
+  });
+  if ('mediaSession' in navigator){
+    var actions={play:play,pause:pause,seekbackward:function(){skip(-10);},seekforward:function(){skip(10);},seekto:function(d){seek(d.seekTime);}};
+    Object.keys(actions).forEach(function(action){
+      try { navigator.mediaSession.setActionHandler(action,actions[action]); } catch(e){}
+    });
+  }
+
+  function apply(data){
+    var note=data.fallback && data.fallback.state==='working' ? Math.floor(data.fallback.percent)+'%' : '';
+    var redraw=offline || paired!==data.paired || code!==(data.code||'') || note!==recovery;
+    recovery=note;
+    paired=data.paired; code=data.code||''; offline=false;
+    if (!paired){
+      seq=0;
+      if (media) load('','');
+    } else {
+      if (data.media!==media) load(data.media,data.title);
+      (data.commands || []).forEach(function(c){
+        if (c.seq<=seq) return;
+        if (c.action==='play') play();
+        if (c.action==='pause') pause();
+        if (c.action==='seek') seek(c.value);
+        if (c.action==='volume') v.volume=Math.max(0,Math.min(1,c.value));
+        if (c.action==='loop') v.loop=!!c.value;
+        seq=c.seq;
+      });
+      if (seq!==data.seq) seq=data.seq;
+    }
+    if (redraw) render();
+  }
+  // Serialize feedback, coalescing bursts from the decoder and remote.
+  function requestSoon(){
+    if (busy) { soon=true; return; }
+    clearTimeout(pollTimer); pollTimer=setTimeout(sync,40);
+  }
+  function sync(){
+    if (busy) return;
+    busy=true; soon=false;
+    var xhr=new XMLHttpRequest();
+    xhr.open('POST','/sync',true);
+    xhr.timeout=5000;
+    xhr.setRequestHeader('Content-Type','application/json');
+    xhr.onloadend=function(){
+      try {
+        if (xhr.status!==200) throw new Error('offline');
+        apply(JSON.parse(xhr.responseText));
+      } catch(e){
+        if (!offline) { offline=true; render(); }
+      }
+      busy=false;
+      pollTimer=setTimeout(sync,offline?1500:soon?40:650);
+    };
+    xhr.send(JSON.stringify({seq:seq,media:media,position:v.currentTime||0,duration:duration(),status:state,volume:v.volume,error:error}));
+  }
+  document.addEventListener('visibilitychange',function(){ if (!document.hidden) requestSoon(); });
+  window.addEventListener('online',requestSoon);
+  sync();
+}());
+</script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FireCast · SlopWorks</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23c2f96b'/%3E%3Cpath d='M4 9V5h16v14h-5M4 11a8 8 0 0 1 8 8M4 15a4 4 0 0 1 4 4M4 19h1' stroke='%230b0e12' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/console.css">
+<link rel="stylesheet" href="/integrations.css">
+<script defer src="/console.js"></script>
+<script defer src="/integrations.js"></script>
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+<symbol id="i-cast" viewBox="0 0 24 24"><path d="M2 8V5a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-7M2 11a9 9 0 0 1 9 9M2 15a5 5 0 0 1 5 5"/><circle cx="2.5" cy="19.5" r=".8" fill="currentColor"/></symbol>
+<symbol id="i-pc" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v3m-4 0h8"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v1M2 19l2.8-8h17L19 19z"/></symbol>
+<symbol id="i-question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.1 9a3 3 0 1 1 4.4 2.7c-1.1.6-1.5 1-1.5 2.2M12 17h.01"/></symbol>
+<symbol id="i-quit" viewBox="0 0 24 24"><path d="M12 2v9M6.5 5a9 9 0 1 0 11 0"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.7a1 1 0 0 1 1.5-.9l12.1 7.3a1 1 0 0 1 0 1.8L7.5 20.2a1 1 0 0 1-1.5-.9Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="i-audio" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 10l5 5m0-5-5 5"/></symbol>
+<symbol id="i-loop" viewBox="0 0 24 24"><path d="M3 11V9a3 3 0 0 1 3-3h14l-3-3m0 6 3-3M21 13v2a3 3 0 0 1-3 3H4l3 3m0-6-3 3"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 5v5h-5M4 19v-5h5M20 10a8.3 8.3 0 0 0-15-3M4 14a8.3 8.3 0 0 0 15 3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L20 6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8q10-9 20 0M5 12q7-6.4 14 0m-11 4q4-4 8 0M12 19h.01"/></symbol>
+</defs></svg>
+<header><div class="wrap head">
+<div class="logo"><svg><use href="#i-cast"/></svg>FireCast</div>
+<span class="studio">SlopWorks</span>
+<div class="spacer"></div>
+<button id="folders" class="light" title="Manage video folders"><svg><use href="#i-film"/></svg><span>Folders</span></button>
+<button id="pick" class="light"><svg><use href="#i-folder"/></svg><span>Open file</span></button>
+<button id="help" class="icon" title="Setup and playback help" aria-label="Setup and playback help"><svg><use href="#i-question"/></svg></button>
+<button id="quit" class="icon" title="Quit FireCast" aria-label="Quit FireCast"><svg><use href="#i-quit"/></svg></button>
+</div></header>
+<main class="wrap">
+<section class="left">
+<div id="stage">
+<video id="preview" preload="metadata" playsinline></video>
+<span class="tag"><svg><use href="#i-pc"/></svg>PC preview</span>
+<button id="bigplay" title="Play preview" aria-label="Play preview"><svg><use href="#i-play"/></svg></button>
+<div id="empty" hidden><svg><use href="#i-film"/></svg><strong>Drop a video here</strong><span>Or choose Open file above</span></div>
+<div id="pcontrols">
+<input id="position" type="range" min="0" max="100" step="0.05" value="0" aria-label="Preview position">
+<div class="row">
+<button id="play" class="icon" aria-label="Play or pause preview"><svg><use href="#i-play"/></svg></button>
+<span id="pclock">0:00 / 0:00</span><div class="spacer"></div>
+<button id="mute" class="icon" title="Mute preview" aria-label="Mute preview"><svg><use href="#i-audio"/></svg></button>
+<button id="full" class="icon" title="Fullscreen preview" aria-label="Fullscreen preview"><svg><use href="#i-full"/></svg></button>
+</div></div>
+</div>
+<div class="detail">
+<h1 id="title">Finding your videos…</h1>
+<div id="meta" class="meta"></div>
+</div>
+<div class="output">
+<div class="formats" role="group" aria-label="Playback format">
+<button id="auto" data-mode="auto" aria-pressed="true" title="Choose the format automatically and fall back to 1080p if needed">Auto</button>
+<button id="source" data-mode="original" aria-pressed="false" title="Play the file unchanged">Original</button>
+<button id="opt4k" data-mode="4k" aria-pressed="false" title="Make a lower-bitrate H.264 MP4 up to 4K">4K optimized</button>
+<button id="compat" data-mode="hd" aria-pressed="false" title="Make a separate H.264 MP4 up to 1080p">1080p</button>
+</div>
+<button id="cast" class="primary" disabled><svg><use href="#i-cast"/></svg><span>Cast to Fire TV</span></button>
+</div>
+<p id="formatHint" class="hint" role="status"></p>
+<div id="plexOutput" class="output" hidden>
+<div><b id="plexTarget">Plex playback</b>
+<p class="hint">Plex controls video quality. Select a file indexed in your library.</p></div>
+<button id="plexCast" class="primary" disabled><svg><use href="#i-cast"/></svg>Play on Plex</button>
+</div>
+</section>
+<aside>
+<section id="receiver" class="panel">
+<div class="formats" id="destination" role="group" aria-label="TV connection">
+<button id="silkMode" aria-pressed="true"><svg><use href="#i-wifi"/></svg>Silk</button>
+<button id="plexMode" aria-pressed="false"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M2 1h6l6 8-6 8H2l6-8z" stroke="none" fill="currentColor"/></svg>Plex</button>
+</div>
+<div id="silkPanel">
+<svg id="art" aria-hidden="true" viewBox="0 0 160 180"></svg>
+<div class="row"><h2 id="tvTitle">Connect Fire TV</h2><div class="spacer"></div>
+<span id="badge" class="badge">Waiting</span><button id="unpair" class="tiny" hidden>Disconnect</button></div>
+<div id="instructions">
+<p>Open <b>Silk</b> on your Fire TV and enter</p>
+<div class="address">Looking for your home network…</div>
+<div class="match">Select the code here when it appears on TV.</div>
+<div class="codes"></div>
+</div>
+<div id="linked" hidden>
+<div id="now"></div>
+<div id="remote" hidden>
+<div class="row time"><input type="range" id="scrub" min="0" max="100" step="0.1" aria-label="TV video position"><span id="vclock"></span></div>
+<div class="row buttons">
+<button id="toggle" class="icon" title="Play or pause TV" aria-label="Play or pause TV"><svg><use href="#i-play"/></svg></button>
+<button id="stop" class="icon" title="Stop casting" aria-label="Stop casting"><svg><use href="#i-stop"/></svg></button>
+<button id="loop" class="icon" aria-pressed="false" title="Loop video" aria-label="Loop video"><svg><use href="#i-loop"/></svg></button>
+<div class="spacer"></div>
+<svg><use href="#i-audio"/></svg><input type="range" id="volume" min="0" max="1" step="0.01" aria-label="TV player volume">
+</div></div>
+<p id="tvHint" role="status"></p>
+</div>
+</div>
+<div id="plexPanel" hidden>
+<div class="row"><h2 id="plexTitle">Connect Plex</h2><div class="spacer"></div>
+<button id="unlink" class="tiny" hidden>Disconnect</button>
+<button id="discover" class="icon" aria-label="Refresh Plex players" title="Refresh Plex players"><svg><use href="#i-refresh"/></svg></button></div>
+<p id="plexNotice" role="status"></p>
+<div class="row actions">
+<a id="installPlex" class="light" href="https://www.plex.tv/media-server-downloads/" target="_blank" rel="noopener noreferrer" hidden>Get Plex Media Server ↗</a>
+<button id="authorize" class="primary" hidden>Sign in with Plex</button>
+<a id="signin" class="light" target="_blank" rel="noopener noreferrer" hidden>Continue on Plex ↗</a>
+</div>
+<div id="plexReady" hidden>
+<label>Player<select id="client"></select></label>
+<label>Library<select id="section"></select></label>
+<div class="row actions">
+<button class="light" id="browse">Plex library</button>
+<a id="manageServer" href="http://127.0.0.1:32400/web/" target="_blank" rel="noopener noreferrer">Manage server ↗</a>
+</div>
+<div id="plexRemote" role="group" aria-label="Plex controls" hidden>
+<button data-cmd="previous" title="Previous video" aria-label="Previous video">|◀</button>
+<button data-cmd="play" title="Resume Plex" aria-label="Resume Plex"><svg><use href="#i-play"/></svg></button>
+<button data-cmd="pause" title="Pause Plex" aria-label="Pause Plex"><svg><use href="#i-pause"/></svg></button>
+<button data-cmd="stop" title="Stop Plex" aria-label="Stop Plex"><svg><use href="#i-stop"/></svg></button>
+<button data-cmd="next" title="Next video" aria-label="Next video">▶|</button>
+</div>
+</div>
+</div>
+</section>
+<section class="panel collection">
+<div class="row"><h2>Videos</h2><span id="count"></span><div class="spacer"></div>
+<button class="icon" id="refresh" title="Refresh videos" aria-label="Refresh videos"><svg><use href="#i-refresh"/></svg></button></div>
+<label class="search"><svg><use href="#i-search"/></svg><input id="filter" type="search" placeholder="Search videos or folders" aria-label="Search videos or folders" autocomplete="off"></label>
+<div id="videos" aria-label="Recent videos"></div>
+</section>
+</aside>
+</main>
+<div id="drop" hidden><svg><use href="#i-film"/></svg><strong>Drop a video to open it</strong></div>
+<dialog id="modal"><button id="close" class="icon" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+<section id="guide"><h2>Connect your Fire TV</h2>
+<details><summary>Use Plex without typing an address</summary>
+<p>Run Plex Media Server on this PC and add the folder containing your video to a library. Open the Plex app on Fire TV. Select <b>Plex</b> in FireCast, sign in, refresh the players and choose your TV by name.</p>
+<p>Use <b>Open file</b> to match an indexed file by its exact path. Dropping a file creates a temporary copy. You can also browse the Plex library directly.</p></details>
+<p>Keep both devices on the same home network. On Fire TV, open the <b>Internet</b> app (Amazon Silk) and type this address in the address bar.</p>
+<div class="address"></div>
+<p id="prompt">Select the code that matches your TV.</p>
+<div class="codes"></div>
+<details><summary>Can’t open the page on TV?</summary>
+<p>Check the address, including <b>http://</b> and the port. Avoid guest Wi-Fi. If Windows asks, allow Python on your trusted private network only. If your address changed, quit and reopen FireCast.</p></details>
+<details><summary>Playback and video quality</summary><p>Leave <b>Auto</b> selected. FireCast chooses a format for your video and can retry at up to 1080p if playback fails. The first cast may take time while your PC prepares a copy.</p><p><b>Original</b> streams the file unchanged. <b>4K optimized</b> and <b>1080p</b> create separate MP4 copies up to the selected resolution. Neither option enlarges smaller videos.</p><p>Press Select on the Fire TV remote if Silk asks to play. Leave the launcher open while watching. Quit ends the stream and disconnects the TV.</p></details>
+</section>
+<section id="confirm" hidden><h2>Quit FireCast?</h2><p>This stops the Silk stream and forgets the Plex sign-in. Plex playback can continue on the TV.</p><button id="exit" class="primary">Quit FireCast</button></section>
+</dialog>
+<dialog id="locations" aria-labelledby="folderTitle">
+<div class="row"><h2 id="folderTitle">Video folders</h2><div class="spacer"></div>
+<button class="icon" aria-label="Close folders" data-close><svg><use href="#i-close"/></svg></button></div>
+<p>FireCast remembers these folders on this PC. Forgetting a folder leaves your files intact. Manage Plex libraries separately.</p>
+<div id="folderList"></div>
+<p role="status" id="folderMsg"></p>
+<button id="addFolder" class="primary"><svg><use href="#i-folder"/></svg>Add folder</button>
+</dialog>
+<dialog id="plexLibrary" aria-labelledby="libraryTitle">
+<div class="row"><h2 id="libraryTitle">Plex library</h2><div class="spacer"></div>
+<button class="icon" aria-label="Close Plex library" data-close><svg><use href="#i-close"/></svg></button></div>
+<div class="shelves">
+<section>
+<div class="row"><h3 id="sectionName"></h3><div class="spacer"></div>
+<button id="rescan" class="tiny" title="Ask Plex to scan this library for new files">Scan library</button></div>
+<div class="row actions">
+<label class="search"><svg><use href="#i-search"/></svg><input id="query" type="search" placeholder="Search titles" aria-label="Search Plex titles"></label>
+<button id="findPlex" class="light">Search</button></div>
+<div id="results" class="scroll"></div>
+<div class="row"><button id="backPage" class="tiny">‹ Previous</button><div class="spacer"></div>
+<span id="pageNumber"></span><div class="spacer"></div><button id="nextPage" class="tiny">Next ›</button></div>
+</section>
+<section>
+<div class="row"><h3 id="queueTitle">Queue</h3><div class="spacer"></div><button id="clearQueue" class="tiny">Clear</button></div>
+<p id="queuePlayer"></p>
+<div id="queue" class="scroll"></div>
+<button class="primary" id="sendQueue"><svg><use href="#i-play"/></svg>Play queue</button>
+</section>
+</div>
+<div id="libraryMsg" role="status"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<div id="offline" hidden><svg><use href="#i-cast"/></svg><h2>FireCast is offline</h2><p>Open Start-FireCast.cmd on your PC to reconnect.</p><button class="light" id="retry">Reconnect</button></div>
+</body>
+</html>
