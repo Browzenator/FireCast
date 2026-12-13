@@ -1,0 +1,39 @@
+name: Test FireCast
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.14']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffprobe -version
+      - name: Run Python tests
+        working-directory: FireCast
+        run: python -B -m unittest discover -v
+      - name: Check JavaScript syntax
+        working-directory: FireCast
+        run: |
+          for source in *.js; do
+            node --check "$source"
+          done
